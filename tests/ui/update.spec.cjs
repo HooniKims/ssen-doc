@@ -61,7 +61,13 @@ test('skip is persisted, later releases notify, and download never restarts with
  expect(await electron.evaluate(()=>globalThis.__updateFixture.downloads)).toBe(1);expect(await electron.evaluate(()=>globalThis.__updateFixture.installs)).toBe(0);
  await page.keyboard.press('Escape');await expect(page.locator('#sen-update-now')).toHaveText('다시 시작해서 적용');await expect(page.locator('#sen-update-hint')).toContainText('작업을 저장');await expect(page.locator('#sen-update-skip')).toBeHidden();
  await page.screenshot({path:'_workspace/update-notification/ssendoc-update-ready.png'});
- await page.locator('#sen-version-button').click();await page.locator('#sen-update-auto').uncheck();
+ await page.locator('#sen-version-button').click();
+ const auto=page.locator('#sen-update-auto');
+ await expect(auto).toBeChecked();
+ await auto.click();
+ // Wait for the asynchronous settings write and subsequent state render.
+ await expect(auto).toBeEnabled();
+ await expect(auto).not.toBeChecked();
  await expect.poll(async()=>JSON.parse(await fs.readFile(path.join(profile,'settings.json'),'utf8')).update.autoCheck).toBe(false);
  await electron.evaluate(({dialog})=>{dialog.showMessageBox=async()=>({response:0});});await page.locator('#update-install').click();
  expect(await electron.evaluate(()=>globalThis.__updateFixture.installs)).toBe(0);

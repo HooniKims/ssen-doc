@@ -33,7 +33,8 @@ export function mountUpdateNotice(versionButton) {
   if(!value||value.error)return;state=value;
   const available=Boolean(value.available)&&value.available!==value.skippedVersion&&value.phase!=='latest'&&value.phase!=='disabled';
   dot.hidden=!available;
-  versionButton.title=available?`새 버전 ${value.available} · 업데이트 보기`:'버전 · 업데이트 확인';
+  document.getElementById('app-version').textContent=value.current;
+  versionButton.dataset.tip=available?`새 버전 ${value.available} · 업데이트 보기`:'버전 · 업데이트 확인';
   versionButton.setAttribute('aria-label',`현재 버전 ${value.current}${available?`, 새 버전 ${value.available} 있음`:''} · 업데이트 보기`);
   notice.hidden=!value.notificationVisible;
   $('sen-update-title').textContent=`쎈Doc ${value.available} 업데이트가 있어요`;

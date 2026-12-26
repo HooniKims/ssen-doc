@@ -6,7 +6,11 @@ const p=JSON.parse(asar.extractFile(archive,'package.json'));assert.equal(p.main
 assert.ok(!entries.some(e=>/auth-launch|[\\/]tests[\\/]fixtures/.test(e)),'Test auth fixture must never be packaged');
 for(const file of ['src/checker.cjs','src/knowledge/retrieve.cjs','src/knowledge/korean-rules.json','app/issue-view.mjs','app/proofreading.css','assets/Pretendard-Regular.woff2','assets/Pretendard-SemiBold.woff2'])assert.deepEqual(asar.extractFile(archive,path.normalize(file)),fs.readFileSync(file),`Missing or outdated correction resource: ${file}`);
 assert.ok(!entries.some(e=>/Ghanachocolate\.ttf$/i.test(e)),'Logo source font must not be bundled');
-for(const font of ['Cafe24PROSlimAir.otf','Cafe24PROSlimMax.otf','Hakgyoansim_JayeonR.ttf'])assert.ok(asar.extractFile(archive,path.normalize('assets/fonts/'+font)).length>10000);
+for(const font of ['A2Z-4Regular.ttf','A2Z-6SemiBold.ttf','A2Z-OFL.txt']){
+ const file=path.normalize('assets/fonts/'+font);
+ assert.deepEqual(asar.extractFile(archive,file),fs.readFileSync(file),`Missing or outdated UI font resource: ${font}`);
+}
+assert.ok(!entries.some(e=>/[/\\]assets[/\\]fonts[/\\](Cafe24|Hakgyoansim)/i.test(e)),'Legacy UI fonts must not be bundled');
 const logo=asar.extractFile(archive,path.normalize('assets/logo.svg')).toString('utf8');assert.ok(logo.includes('<path'));assert.ok(!logo.includes('<text'));
 for(const file of fs.readdirSync('app/auth'))assert.deepEqual(asar.extractFile(archive,path.normalize('app/auth/'+file)),fs.readFileSync('app/auth/'+file));
 const license=fs.readFileSync('LICENSE','utf8');assert.equal(asar.extractFile(archive,'LICENSE').toString('utf8'),license);assert.equal(p.license,'SEE LICENSE IN LICENSE');

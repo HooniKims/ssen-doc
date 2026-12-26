@@ -7,10 +7,11 @@ async function bitmap(svg,width,height,file){
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const a=(y*width+x)*3,b=54+(height-1-y)*stride+x*3;bytes[b]=data[a+2];bytes[b+1]=data[a+1];bytes[b+2]=data[a];}await fs.writeFile(file,bytes);
 }
 async function main(){
- const font=opentype.parse(await fs.readFile('assets/Ghanachocolate.ttf')),glyph=font.getPath('쎈Doc',0,0,800),b=glyph.getBoundingBox(),pad=20;
+ const font=opentype.parse(await fs.readFile('assets/fonts/A2Z-6SemiBold.ttf')),glyph=font.getPath('쎈Doc',0,0,900,{tracking:-12*1000/900}),b=glyph.getBoundingBox(),pad=20;
  const commands=glyph.commands.map(c=>[c.type,...({M:['x','y'],L:['x','y'],Q:['x1','y1','x','y'],C:['x1','y1','x2','y2','x','y'],Z:[]}[c.type]||[]).map(k=>Number(c[k].toFixed(1)))].join(' ')).join(' ');
- const shape=`<path fill="#006241" d="${commands}"/>`,view=`${b.x1-pad} ${b.y1-pad} ${b.x2-b.x1+pad*2} ${b.y2-b.y1+pad*2}`;
+ const shape=`<path fill="#006241" d="${commands}"/>`,view=`${b.x1-pad} -757 ${b.x2-b.x1+pad*2} 1019`;
  await fs.writeFile('assets/logo.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" role="img" aria-label="쎈Doc">${shape}</svg>`);
+ if(process.argv.includes('--logo-only'))return;
  const drawing=`<rect x="40" y="40" width="944" height="944" rx="210" fill="#1E3932"/><path d="M295 195h303l142 142v492H295a45 45 0 0 1-45-45V240a45 45 0 0 1 45-45Z" fill="#F2F0EB"/><path d="M598 195v142h142" fill="none" stroke="#1E3932" stroke-width="32" stroke-linejoin="round"/><path d="M352 416h246M352 518h168M352 620h108" stroke="#1E3932" stroke-width="38" stroke-linecap="round"/><path d="m525 673 80 80 160-186" stroke="#00754A" stroke-width="65" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
  const sparkle=`<path d="M814 116c9 48 24 63 72 72-48 9-63 24-72 72-9-48-24-63-72-72 48-9 63-24 72-72Z" fill="#F2F0EB"/>`;
  const svg=size=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">${drawing}${size>32?sparkle:''}</svg>`;

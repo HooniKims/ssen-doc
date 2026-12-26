@@ -17,13 +17,17 @@ const workflow=oldHeader?.querySelector('.workflow'),newTask=$('#new-task');if(w
 if(tools.children.length)($('.heading-row')||$('.heading')).append(tools);
 oldHeader?.setAttribute('hidden','');
 const scanBar=$('#scan')?.closest('.actions'),editor=$('.editor-panel');if(scanBar&&editor){scanBar.classList.add('sen-scan-bar');editor.querySelector('.panel-head').after(scanBar);}
-document.documentElement.dataset.senDesign='1.0';
+document.documentElement.dataset.senDesign='1.2';
 const buttonIcons={'sen-update-close':'x','sen-update-now':'download','sen-update-later':'x',minimize:'down',maximize:'open',close:'x','sen-settings':'gear',scan:'search',start:'play',cancel:'stop',sample:'file',demo:'file',clipboard:'paste',copy:'copy',undo:'undo','ai-scan':'search','ai-cancel':'stop','apply-all':'check','apply-one':'check','ignore-one':'x','open-document':'folder','save-document':'download','save-text':'download','save-html':'download','mode-text':'paste','mode-document':'file','open-models':'download','doc-models':'download','open-guide':'bulb','nav-guide':'bulb','open-settings':'gear','open-update':'refresh','new-task':'plus','pick-empty':'folder','pick-more':'plus',export:'download','update-release':'open','update-check':'refresh','update-action':'refresh','update-download':'download','update-install':'refresh','model-download':'download','model-import':'folder','model-delete':'trash','model-pause':'stop','confirm-delete':'trash','ai-recommendation-open':'download','ai-recommendation-skip':'x','model-skip':'x','authButton':'shield','authClose':'x','authRefresh':'refresh','authSend':'shield','authVerify':'check','authLogout':'x','authRegister':'plus','authDevicesButton':'eye','authViewOnly':'eye','choose-folder':'folder','reset-folder':'undo','mark-reviewed':'check','edit-save':'download','edit-cancel':'x','edit-source':'open'};
 const routes={spell:'edit',review:'file',lite:'image'},symbols=/^[＋+×✕✓↗↓⚙?▤─□]\s*|\s*[↗]$/g;
 let changing=false,queued=false,lastNotice='',toastTimer;
 const observer=new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(()=>{queued=false;decorate();});}});
 function decorate(){
  if(changing)return;changing=true;observer.disconnect();
+ for(const el of document.querySelectorAll('[title]')){
+  el.dataset.tip=el.title;
+  el.removeAttribute('title');
+ }
  for(const b of document.querySelectorAll('button')){
   if(b.id==='sen-version-button')continue;
   b.classList.add('btn');
@@ -52,3 +56,35 @@ function showToast(message){let toast=$('#toast');if(!toast){toast=document.crea
 document.addEventListener('click',e=>{const dialog=e.target;if(!(dialog instanceof HTMLDialogElement)||!dialog.open)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});
 mountUpdateNotice(versionButton);
 decorate();
+
+// A single tooltip also serves dynamically added filenames.
+const tip=document.createElement('div');
+tip.className='sen-tooltip';
+tip.setAttribute('role','tooltip');
+tip.hidden=true;
+document.body.append(tip);
+let tipTimer;
+function hideTip(){
+ clearTimeout(tipTimer);
+ tip.hidden=true;
+}
+document.addEventListener('pointerover',event=>{
+ const target=event.target.closest('[data-tip]');
+ if(!target || target.contains(event.relatedTarget))return;
+ hideTip();
+ tipTimer=setTimeout(()=>{
+  if(!target.isConnected || !target.matches(':hover'))return;
+  const rect=target.getBoundingClientRect();
+  tip.textContent=target.dataset.tip;
+  tip.hidden=false;
+  const x=rect.left+(rect.width-tip.offsetWidth)/2;
+  const y=rect.bottom+7+tip.offsetHeight<=innerHeight-8 ? rect.bottom+7 : rect.top-tip.offsetHeight-7;
+  tip.style.left=Math.max(8,Math.min(x,innerWidth-tip.offsetWidth-8))+'px';
+  tip.style.top=Math.max(8,y)+'px';
+ },450);
+});
+document.addEventListener('pointerout',event=>{
+ const target=event.target.closest('[data-tip]');
+ if(target && !target.contains(event.relatedTarget))hideTip();
+});
+for(const type of ['pointerdown','keydown','scroll','blur','resize'])window.addEventListener(type,hideTip,true);
